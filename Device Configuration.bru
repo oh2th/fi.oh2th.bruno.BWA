@@ -1,0 +1,28 @@
+meta {
+  name: Device Configuration
+  type: http
+  seq: 3
+}
+
+post {
+  url: https://bwgapi.balboawater.com/devices/sci
+  body: xml
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/xml
+}
+
+body:xml {
+  <sci_request version="1.0">
+    <file_system>
+      <targets>
+        <device id="{{device_id}}"/>
+      </targets>
+      <commands>
+        <get_file path="DeviceConfiguration.txt"/>
+      </commands>
+    </file_system>
+  </sci_request>
+}

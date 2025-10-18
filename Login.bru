@@ -1,0 +1,76 @@
+meta {
+  name: Login
+  type: http
+  seq: 2
+}
+
+post {
+  url: https://bwgapi.balboawater.com/users/login
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "username": "{{username}}",
+    "password": "{{password}}"
+  }
+}
+
+script:post-response {
+  // Handle BWA API login response and set collection-level authentication
+  if (res.status === 200) {
+      const { token, username, device } = res.body;
+      
+      if (token) {
+          // Set collection variable for bearer token inheritance
+          bru.setVar("auth_token", token);
+          
+          // Set device ID from the device object
+          if (device && device.device_id) {
+              bru.setVar("device_id", device.device_id);
+          }
+          
+          // Set additional user information
+          if (username) {
+              bru.setVar("username", username);
+          }
+                  
+          // Log success with collection variables set
+          console.log("✅ Login successful - Collection authentication configured:");
+          console.log(`🔑 Bearer Token: ${token.substring(0, 30)}...`);
+          console.log(`📱 Device ID: ${device?.device_id || 'Not found'}`);
+          console.log(`👤 Username: ${username}`);
+          console.log(`🆔 User ID: ${bru.getVar("user_id")}`);
+          
+          // Show device details
+          if (device) {
+              console.log("📋 Device Details:");
+              console.log(`   - Active: ${device.active}`);
+              console.log(`   - Created: ${device.created_at}`);
+              console.log(`   - Updated: ${device.updated_at}`);
+          }
+          
+          // Confirm collection-level auth is ready
+          console.log("🎯 All requests in collection will now inherit authentication");
+          
+      } else {
+          console.log("❌ No token found in response");
+          console.log("Response body:", JSON.stringify(res.body, null, 2));
+      }
+  } else {
+      console.log(`❌ Login failed with status: ${res.status}`);
+      console.log("Error response:", JSON.stringify(res.body, null, 2));
+      
+      // Clear any existing auth variables on failed login
+      bru.setVar("auth_token", "");
+      bru.setVar("device_id", "");
+      bru.setVar("username", "");
+      bru.setVar("user_id", "");
+      bru.setVar("token_expires_at", "");
+  }
+}

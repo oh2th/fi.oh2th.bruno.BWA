@@ -1,0 +1,28 @@
+meta {
+  name: Panel Update
+  type: http
+  seq: 4
+}
+
+post {
+  url: https://bwgapi.balboawater.com/devices/sci
+  body: xml
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/xml
+}
+
+body:xml {
+  <sci_request version="1.0">
+    <file_system>
+      <targets>
+        <device id="{{device_id}}"/>
+      </targets>
+      <commands>
+        <get_file path="PanelUpdate.txt"/>
+      </commands>
+    </file_system>
+  </sci_request>
+}
